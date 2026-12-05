@@ -92,6 +92,29 @@ def borrar_mensajes():
 # =====================================
 
 
+with conectar_memoria() as conexion:
+    conexion.execute("""
+        CREATE TABLE IF NOT EXISTS conocimientos (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            contenido TEXT NOT NULL,
+            fecha TEXT NOT NULL
+        )
+    """)
+    conexion.commit()
+
+    respaldo = "\n".join(
+        fila[0] for fila in conexion.execute(
+            "SELECT contenido FROM conocimientos"
+        ).fetchall()
+    )
+
+st.sidebar.download_button(
+    "Respaldar conocimientos",
+    data=respaldo.encode("utf-8"),
+    file_name="dominio_memoria.txt",
+    mime="text/plain"
+)
+
 def responder_dominio(mensaje, historial):
     mensaje = mensaje.strip()
 
@@ -190,6 +213,35 @@ for mensaje in historial:
     with st.chat_message(mensaje["role"]):
         st.write(mensaje["content"])
 
+
+import streamlit.components.v1 as components
+
+components.html("""
+<button onclick="hablar()">
+    🔊 Escuchar respuesta
+</button>
+
+<script>
+function hablar() {
+    try {
+        const mensajes = window.parent.document.querySelectorAll(
+            '[data-testid="stChatMessage"]'
+        );
+
+        if (mensajes.length > 0) {
+            const texto = mensajes[mensajes.length - 1].innerText;
+            const voz = new SpeechSynthesisUtterance(texto);
+            voz.lang = "es-ES";
+            voz.rate = 1;
+            speechSynthesis.cancel();
+            speechSynthesis.speak(voz);
+        }
+    } catch (error) {
+        alert("El navegador no permite acceder al mensaje.");
+    }
+}
+</script>
+""", height=55)
 
 entrada = st.chat_input(
     "Escribe tu mensaje a DOMINIO..."
