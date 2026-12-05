@@ -1,0 +1,86 @@
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<style>
+body {
+    margin: 0;
+    text-align: center;
+    font-family: Arial, sans-serif;
+    color: #2588d9;
+}
+
+#robot {
+    width: 100%;
+    max-width: 350px;
+    border-radius: 18px;
+    animation: respirar 4s ease-in-out infinite;
+}
+
+@keyframes respirar {
+    50% {
+        transform: translateY(-6px) rotate(1deg);
+    }
+}
+
+#robot.hablando {
+    animation: hablar 0.5s ease-in-out infinite alternate;
+}
+
+@keyframes hablar {
+    to {
+        transform: translateY(-5px) rotate(-2deg);
+    }
+}
+
+button {
+    background: #147dcc;
+    color: white;
+    border: none;
+    border-radius: 12px;
+    padding: 10px 20px;
+}
+</style>
+</head>
+
+<body>
+
+<img id="robot" src="robot.png" alt="DOMINIO">
+
+<h3>DOMINIO AI</h3>
+
+<p id="estado">En espera</p>
+
+<button onclick="hablar()">Probar voz</button>
+
+<script>
+function hablar() {
+    const robot = document.getElementById("robot");
+    const estado = document.getElementById("estado");
+
+    const voz = new SpeechSynthesisUtterance(
+        "Hola. Soy Dominio, tu inteligencia artificial."
+    );
+
+    voz.lang = "es";
+
+    voz.onstart = function() {
+        robot.classList.add("hablando");
+        estado.textContent = "Hablando";
+    };
+
+    voz.onend = function() {
+        robot.classList.remove("hablando");
+        estado.textContent = "En espera";
+    };
+
+    voz.onerror = voz.onend;
+
+    speechSynthesis.cancel();
+    speechSynthesis.speak(voz);
+}
+</script>
+
+</body>
+</html>
