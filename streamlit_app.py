@@ -1,4 +1,3 @@
-
 import streamlit as st
 import sqlite3
 from datetime import datetime
@@ -116,6 +115,18 @@ st.sidebar.download_button(
 )
 
 def responder_dominio(mensaje, historial):
+    
+    from agustin import procesar_agustin
+
+    respuesta_agustin = procesar_agustin(
+        mensaje,
+        conectar_memoria
+    )
+
+    if respuesta_agustin is not None:
+        return respuesta_agustin
+
+
     mensaje = mensaje.strip()
 
     with conectar_memoria() as conexion:
