@@ -2,6 +2,9 @@
 import re
 
 from datetime import datetime
+import sys
+from pathlib import Path
+sys.path.insert(0, str(Path(__file__).resolve().parent))
 from lenguaje import normalizar, interpretar
 
 from aprendizaje import (
