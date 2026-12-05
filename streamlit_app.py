@@ -116,7 +116,7 @@ st.sidebar.download_button(
 
 def responder_dominio(mensaje, historial):
     
-    from agustin import procesar_agustin
+    from motor_core import procesar_agustin
 
     respuesta_agustin = procesar_agustin(
         mensaje,
