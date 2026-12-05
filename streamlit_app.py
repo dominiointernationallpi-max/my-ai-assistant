@@ -91,21 +91,61 @@ def borrar_mensajes():
 # MOTOR DE INTELIGENCIA
 # =====================================
 
+
 def responder_dominio(mensaje, historial):
-    """
-    Punto de conexión del futuro
-    modelo de inteligencia local.
+    mensaje = mensaje.strip()
 
-    No utiliza OpenAI ni APIs externas.
-    """
+    with conectar_memoria() as conexion:
+        conexion.execute("""
+            CREATE TABLE IF NOT EXISTS conocimientos (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                contenido TEXT NOT NULL,
+                fecha TEXT NOT NULL
+            )
+        """)
 
-    return (
-        "He recibido tu mensaje. "
-        "Mi sistema de memoria está preparado, "
-        "pero todavía necesito que instalemos "
-        "mi modelo de inteligencia local "
-        "para poder razonar y conversar."
-    )
+        texto = mensaje.lower()
+
+        if texto.startswith(("aprende ", "guarda ", "recuerda ")):
+            conocimiento = mensaje.split(" ", 1)[1]
+
+            conexion.execute(
+                "INSERT INTO conocimientos (contenido, fecha) VALUES (?, ?)",
+                (conocimiento, datetime.now().isoformat())
+            )
+
+            conexion.commit()
+
+            return "He aprendido y guardado: " + conocimiento
+
+        registros = conexion.execute(
+            "SELECT contenido FROM conocimientos ORDER BY id DESC"
+        ).fetchall()
+
+        if texto in ("que sabes", "qué sabes", "qué sabes?", "que sabes?"):
+            if registros:
+                return "Mis conocimientos:\n\n" + "\n\n".join(
+                    r[0] for r in registros
+                )
+
+            return "Todavía no tengo conocimientos guardados."
+
+        palabras = [
+            p.strip("¿?.,!:;").lower()
+            for p in mensaje.split()
+            if len(p.strip("¿?.,!:;")) > 3
+        ]
+
+        resultados = [
+            r[0] for r in registros
+            if any(p in r[0].lower() for p in palabras)
+        ]
+
+        if resultados:
+            return "Esto es lo que he aprendido:\n\n" + "\n\n".join(resultados)
+
+        return "Todavía no conozco esa información. Puedes enseñarme utilizando la palabra Aprende."
+
 
 
 # =====================================
